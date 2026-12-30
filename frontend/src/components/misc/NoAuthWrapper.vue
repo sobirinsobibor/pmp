@@ -4,6 +4,7 @@
 			class="logo"
 			width="200"
 			height="58"
+			:full-name="isLoginPage"
 		/>
 		<div class="noauth-container">
 			<section
@@ -76,6 +77,7 @@ const motd = computed(() => configStore.motd)
 
 const route = useRoute()
 const { t } = useI18n({ useScope: 'global' })
+const isLoginPage = computed(() => route.name === 'user.login')
 const title = computed(() =>
 	route.meta?.title ? t(route.meta.title as string) : '',
 )

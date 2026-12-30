@@ -1,27 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useNow } from '@vueuse/core'
-import { useAuthStore } from '@/stores/auth'
-import { useConfigStore } from '@/stores/config'
 import { useColorScheme } from '@/composables/useColorScheme'
 
-import LogoFull from '@/assets/logo-full.svg?component'
-import LogoFullPride from '@/assets/logo-full-pride.svg?component'
-import {MILLISECONDS_A_HOUR} from '@/constants/date'
-
-const now = useNow({
-	interval: MILLISECONDS_A_HOUR,
+const props = withDefaults(defineProps<{
+	fullName?: boolean
+}>(), {
+	fullName: false,
 })
 
-const authStore = useAuthStore()
-const configStore = useConfigStore()
 const { isDark } = useColorScheme()
-
-const Logo = computed(() => configStore.allow_icon_changes
-	&& authStore.settings.frontend_settings.allow_icon_changes
-	&& now.value.getMonth() === 5
-	? LogoFullPride
-	: LogoFull)
 
 const CustomLogo = computed(() => {
 	const lightLogo = window.CUSTOM_LOGO_URL
@@ -37,21 +24,59 @@ const CustomLogo = computed(() => {
 
 <template>
 	<div>
-		<Logo
+		<div
 			v-if="!CustomLogo"
-			alt="Vikunja"
-			class="logo"
-		/>
+			:aria-label="props.fullName ? 'Project Management Planning' : 'PMP'"
+			class="brand-logo"
+			:class="[{ 'is-full-name': props.fullName }]"
+			role="img"
+		>
+			<span
+				class="brand-mark"
+				aria-hidden="true"
+			>P</span>
+			<span class="brand-name">{{ props.fullName ? 'Project Management Planning' : 'PMP' }}</span>
+		</div>
 		<img
 			v-else
 			:src="CustomLogo"
-			alt="Vikunja"
+			:alt="props.fullName ? 'Project Management Planning' : 'PMP'"
 			class="logo"
 		>
 	</div>
 </template>
 
 <style lang="scss" scoped>
+.brand-logo {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	color: #196aff;
+	font-family: Quicksand, sans-serif;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.brand-mark {
+	display: inline-grid;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	place-items: center;
+	border-radius: 50%;
+	background: #196aff;
+	color: #fff;
+	font-size: 1.7rem;
+}
+
+.brand-name {
+	font-size: 1.55rem;
+	white-space: nowrap;
+}
+
+.brand-logo.is-full-name .brand-name {
+	font-size: 1.15rem;
+}
+
 .logo {
 	color: var(--logo-text-color);
 	max-inline-size: 168px;

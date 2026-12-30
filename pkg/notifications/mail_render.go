@@ -94,7 +94,11 @@ const mailTemplateHTML = `
 <div style="width: 100%; font-family: 'Open Sans', sans-serif; Text-rendering: optimizeLegibility">
     <div style="width: 600px; margin: 0 auto; Text-align: justify;">
         <h1 style="font-size: 30px; Text-align: center;">
-            <img src="cid:logo.png" style="height: 75px;" alt="Vikunja"/>
+            {{ if .LogoURL }}
+            <img src="{{ .LogoURL }}" style="max-height: 75px; max-width: 300px;" alt="PMP"/>
+            {{ else }}
+            <img src="cid:logo.png" style="height: 75px;" alt="PMP"/>
+            {{ end }}
         </h1>
         <div class="email-card" style="border: 1px solid #dbdbdb; -webkit-box-shadow: 0.3em 0.3em 0.8em #e6e6e6; box-shadow: 0.3em 0.3em 0.8em #e6e6e6; color: #4a4a4a; padding: 5px 25px; border-radius: 3px; background: #fff;">
 <p>
@@ -529,6 +533,7 @@ func RenderMail(m *Mail, lang string) (mailOpts *mail.Opts, err error) {
 	data["Boundary"] = boundary
 	data["FrontendURL"] = config.ServicePublicURL.GetString()
 	data["CopyURLText"] = i18n.T(lang, "notifications.common.copy_url")
+	data["LogoURL"] = config.ServiceCustomLogoURL.GetString()
 
 	if m.headerLine != nil {
 		// #nosec G203 -- the html is sanitized
@@ -570,7 +575,7 @@ func RenderMail(m *Mail, lang string) (mailOpts *mail.Opts, err error) {
 		ThreadID:    m.threadID,
 	}
 
-	if !m.conversational {
+	if !m.conversational && config.ServiceCustomLogoURL.GetString() == "" {
 		mailOpts.EmbedFS = map[string]*embed.FS{
 			"logo.png": &logo,
 		}

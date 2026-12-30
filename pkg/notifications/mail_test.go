@@ -602,12 +602,32 @@ func TestConversationalMail(t *testing.T) {
 
 		// Should HAVE logo in formal emails
 		assert.Contains(t, mailopts.HTMLMessage, "logo.png")
-		assert.Contains(t, mailopts.HTMLMessage, "Vikunja")
+		assert.Contains(t, mailopts.HTMLMessage, "PMP")
 		assert.Contains(t, mailopts.EmbedFS, "logo.png")
 
 		// Should have formal button styling
 		assert.Contains(t, mailopts.HTMLMessage, "background-color: #1973ff")
 		assert.Contains(t, mailopts.HTMLMessage, "width:280px")
+	})
+
+	t.Run("Uses the configured custom logo", func(t *testing.T) {
+		config.ServiceCustomLogoURL.Set("https://example.com/pmp-logo.png")
+		t.Cleanup(func() {
+			config.ServiceCustomLogoURL.Set("")
+		})
+
+		mailopts, err := RenderMail(NewMail().
+			From("test@example.com").
+			To("test@otherdomain.com").
+			Subject("Testmail").
+			Greeting("Hi there,").
+			Line("This is a formal message"), "en")
+		require.NoError(t, err)
+
+		assert.Contains(t, mailopts.HTMLMessage, `src="https://example.com/pmp-logo.png"`)
+		assert.Contains(t, mailopts.HTMLMessage, `alt="PMP"`)
+		assert.NotContains(t, mailopts.HTMLMessage, "cid:logo.png")
+		assert.NotContains(t, mailopts.EmbedFS, "logo.png")
 
 		// Should not have conversational arrow
 		assert.NotContains(t, mailopts.HTMLMessage, "View Task →")
